@@ -42,6 +42,11 @@ const List<DictionaryLanguageOption> lbDictionaryLanguages =
         label: 'Türkçe',
         assetFileName: 'liveupdate_dictionary_tr.json',
       ),
+      DictionaryLanguageOption(
+        id: 'vi',
+        label: 'Tiếng Việt',
+        assetFileName: 'liveupdate_dictionary_vi.json',
+      ),
     ];
 
 const String lbDictionaryRemoteBaseUrl =

@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.SharedPreferences
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -23,8 +24,15 @@ class LiveUpdateNotificationListenerService : NotificationListenerService() {
     private val refreshPolicy = SnapshotRefreshPolicy()
     private val sourceLifecycle = NotificationProcessing.sourceLifecycle
     private val originalRemovalPolicy = NotificationProcessing.originalRemovalPolicy
-    private var lastSettings: Map<String, *>? = null
     private var lastInterruptionFilter: Int? = null
+    @Volatile
+    private var settingsDirty = true
+    @Volatile
+    private var hasPeriodicNotifications = false
+    private val prefsChangeListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+            settingsDirty = true
+        }
     @Volatile
     private var destroyed = false
     private val selfDismissLock = Any()
@@ -56,15 +64,15 @@ class LiveUpdateNotificationListenerService : NotificationListenerService() {
             processingHandler.post {
                 if (destroyed || !listenerConnected) return@post
                 try {
-                    val settings = prefs.runtimeSettingsSnapshot()
                     val filter = (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
                         .currentInterruptionFilter
-                    if (settings != lastSettings || filter != lastInterruptionFilter) {
+                    if (settingsDirty || filter != lastInterruptionFilter) {
                         refreshPolicy.invalidate()
-                        lastSettings = settings
+                        settingsDirty = false
                         lastInterruptionFilter = filter
                     }
                     if (!prefs.getConverterEnabled()) {
+                        hasPeriodicNotifications = false
                         refreshPolicy.invalidate()
                         mainHandler.post { if (!destroyed) scheduleSnapshotSync() }
                         return@post
@@ -73,14 +81,18 @@ class LiveUpdateNotificationListenerService : NotificationListenerService() {
                         ?: throw IllegalStateException("Notification snapshot unavailable")
                     reconcileSources(snapshots)
                     refreshPolicy.retain(snapshots.mapTo(mutableSetOf()) { it.key })
+                    var sawPeriodic = false
                     for (sbn in snapshots) {
                         if (sbn.packageName == packageName) continue
+                        val periodic = LiveUpdateNotifier.needsPeriodicRefresh(sbn.notification)
+                        if (periodic) sawPeriodic = true
                         if (!refreshPolicy.needsRefresh(
                                 sbn.key, sbn.postTime, SystemClock.elapsedRealtime(),
-                                LiveUpdateNotifier.needsPeriodicRefresh(sbn.notification)
+                                periodic
                             )) continue
                         processSafely(sbn)
                     }
+                    hasPeriodicNotifications = sawPeriodic
                 } catch (error: Throwable) {
                     Log.w(TAG, "Snapshot sync failed", error)
                     listenerConnected = false
@@ -95,6 +107,7 @@ class LiveUpdateNotificationListenerService : NotificationListenerService() {
     override fun onCreate() {
         super.onCreate()
         activeInstance = this
+        prefs.registerChangeListener(prefsChangeListener)
 
         if (!prefs.getConverterEnabled()) {
             LiveUpdateNotifier.clearRuntimeState()
@@ -154,6 +167,10 @@ class LiveUpdateNotificationListenerService : NotificationListenerService() {
         processingHandler.post {
             if (!destroyed) {
                 sourceLifecycle.posted(sbn.key)
+                if (LiveUpdateNotifier.needsPeriodicRefresh(sbn.notification) && !hasPeriodicNotifications) {
+                    hasPeriodicNotifications = true
+                    mainHandler.post { if (!destroyed) rescheduleSnapshotSyncFast() }
+                }
                 processSafely(sbn)
             }
         }
@@ -183,6 +200,7 @@ class LiveUpdateNotificationListenerService : NotificationListenerService() {
     override fun onDestroy() {
         destroyed = true
         listenerConnected = false
+        prefs.unregisterChangeListener(prefsChangeListener)
         mainHandler.removeCallbacksAndMessages(null)
         rebindScheduled = false
         snapshotSyncScheduled = false
@@ -357,6 +375,20 @@ class LiveUpdateNotificationListenerService : NotificationListenerService() {
             return
         }
         snapshotSyncScheduled = true
+        val intervalMs = if (hasPeriodicNotifications) {
+            SNAPSHOT_SYNC_INTERVAL_MS
+        } else {
+            IDLE_SNAPSHOT_SYNC_INTERVAL_MS
+        }
+        mainHandler.postDelayed(snapshotSyncRunnable, intervalMs)
+    }
+
+    private fun rescheduleSnapshotSyncFast() {
+        if (!listenerConnected) {
+            return
+        }
+        mainHandler.removeCallbacks(snapshotSyncRunnable)
+        snapshotSyncScheduled = true
         mainHandler.postDelayed(snapshotSyncRunnable, SNAPSHOT_SYNC_INTERVAL_MS)
     }
 
@@ -380,6 +412,7 @@ class LiveUpdateNotificationListenerService : NotificationListenerService() {
         private const val MAX_REBIND_DELAY_MS = 30_000L
         private const val MAX_REBIND_ATTEMPTS = 6
         private const val SNAPSHOT_SYNC_INTERVAL_MS = 4_000L
+        private const val IDLE_SNAPSHOT_SYNC_INTERVAL_MS = 30_000L
 
         fun requestRebindIfEnabled(context: Context, reason: String): Boolean {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {

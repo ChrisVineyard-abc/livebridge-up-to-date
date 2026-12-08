@@ -60,17 +60,29 @@ android {
 
     buildTypes {
         release {
-            if (hasReleaseSigning) {
-                signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
             }
-            isMinifyEnabled = false
-            isShrinkResources = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
 }
 
 gradle.taskGraph.whenReady {
-    if (!hasReleaseSigning && allTasks.any { it.name.contains("Release") }) {
+    val allowDebugSigningFallback =
+        project.findProperty("allowDebugSigningFallback")
+            ?.toString()
+            ?.equals("true", ignoreCase = true) == true ||
+            System.getenv("ALLOW_DEBUG_SIGNING_FALLBACK")
+                ?.equals("true", ignoreCase = true) == true
+    if (!hasReleaseSigning && !allowDebugSigningFallback && allTasks.any { it.name.contains("Release") }) {
         throw GradleException(
             "Release signing is not configured. Create android/key.properties from " +
                 "android/key.properties.example and keep the keystore out of git."

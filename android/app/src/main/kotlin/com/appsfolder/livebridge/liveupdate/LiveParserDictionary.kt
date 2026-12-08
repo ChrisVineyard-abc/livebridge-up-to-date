@@ -610,7 +610,8 @@ internal object LiveParserDictionaryLoader {
         DictionaryLanguagePack("ru", "liveupdate_dictionary_ru.json"),
         DictionaryLanguagePack("zh", "liveupdate_dictionary_zh.json"),
         DictionaryLanguagePack("ko", "liveupdate_dictionary_ko.json"),
-        DictionaryLanguagePack("tr", "liveupdate_dictionary_tr.json")
+        DictionaryLanguagePack("tr", "liveupdate_dictionary_tr.json"),
+        DictionaryLanguagePack("vi", "liveupdate_dictionary_vi.json")
     )
 
     @Volatile

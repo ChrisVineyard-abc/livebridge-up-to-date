@@ -1,0 +1,376 @@
+{
+  "smart_rules": [
+    {
+      "id": "food",
+      "max_stage": 4,
+      "package_hints": [
+        "grab",
+        "grabtaxi",
+        "shopeefood",
+        "foody",
+        "now.vn",
+        "befood",
+        "xyz.be.customer",
+        "loship",
+        "baemin",
+        "gojek",
+        "ahamove",
+        "lalamove",
+        "xanhsm",
+        "delivery",
+        "food"
+      ],
+      "text_triggers": [
+        "đơn hàng",
+        "don hang",
+        "đơn đồ ăn",
+        "món ăn",
+        "quán",
+        "nhà hàng",
+        "giao đồ ăn",
+        "giao món",
+        "tài xế giao",
+        "shipper"
+      ],
+      "exclude_patterns": [
+        "(chúc mừng sinh nhật|sinh nhật)",
+        "(giảm giá|giảm\\s*\\d+%|ưu đãi|khuyến mãi|mã giảm|voucher|hoàn tiền|flash\\s*sale|freeship|miễn phí giao)",
+        "(thanh toán\\s*(?:thất bại|không thành công|bị từ chối))",
+        "(đánh giá đơn|đánh giá tài xế|đánh giá quán|nhận xét đơn)"
+      ],
+      "signals": [
+        {
+          "stage": 4,
+          "pattern": "(đã giao hàng thành công|giao hàng thành công|đơn hàng đã được giao|đã giao món|đã giao thành công|đơn hàng đã hoàn thành|chúc bạn ngon miệng|da giao thanh cong)"
+        },
+        {
+          "stage": 3,
+          "pattern": "(tài xế đang giao|đang giao món|đang giao hàng|đang trên đường giao|tài xế đang đến|tài xế sắp đến|shipper đang giao|sắp tới nơi|dang giao|tai xe dang den)"
+        },
+        {
+          "stage": 2,
+          "pattern": "(tài xế đã đến quán|tài xế đang lấy món|tài xế đang lấy hàng|đã lấy món|đơn hàng đã sẵn sàng|món đã sẵn sàng|chờ tài xế lấy|da lay mon|da den quan)"
+        },
+        {
+          "stage": 1,
+          "pattern": "(quán đang chuẩn bị|nhà hàng đang chuẩn bị|đang chuẩn bị món|đang chế biến|đang làm món|đang đóng gói|dang chuan bi)"
+        },
+        {
+          "stage": 0,
+          "pattern": "(đặt đơn thành công|đặt hàng thành công|quán đã nhận đơn|nhà hàng đã xác nhận|đơn hàng đã được xác nhận|đã nhận đơn|tài xế đã nhận đơn|thanh toán thành công|da nhan don)"
+        }
+      ]
+    },
+    {
+      "id": "taxi",
+      "max_stage": 4,
+      "package_hints": [
+        "grab",
+        "grabtaxi",
+        "xyz.be.customer",
+        "com.gsm.customer",
+        "xanhsm",
+        "mailinh",
+        "vinasun",
+        "tada",
+        "gojek",
+        "taxi"
+      ],
+      "text_triggers": [
+        "tài xế",
+        "tai xe",
+        "chuyến đi",
+        "chuyen di",
+        "điểm đón",
+        "diem don",
+        "đặt xe",
+        "dat xe",
+        "cuốc xe",
+        "taxi",
+        "xanh sm"
+      ],
+      "exclude_patterns": [
+        "(giảm giá|giảm\\s*\\d+%|ưu đãi|khuyến mãi|mã giảm|voucher|hoàn tiền|đánh giá chuyến|đánh giá tài xế)"
+      ],
+      "signals": [
+        {
+          "stage": 4,
+          "pattern": "(chuyến đi đã hoàn thành|chuyến đi hoàn tất|hoàn thành chuyến đi|đã đến điểm đến|đã đến nơi|cảm ơn bạn đã sử dụng|da den noi|hoan thanh chuyen di)"
+        },
+        {
+          "stage": 3,
+          "pattern": "(chuyến đi đã bắt đầu|bắt đầu chuyến đi|đang trên chuyến đi|đang di chuyển|chúc bạn có chuyến đi|chuyen di da bat dau)"
+        },
+        {
+          "stage": 2,
+          "pattern": "(tài xế đang đến|đang đến điểm đón|tài xế sắp đến|tài xế đã đến điểm đón|tài xế đang đợi|đến trong\\s*\\d+\\s*phút|còn\\s*\\d+\\s*phút|tai xe dang den|tai xe da den)"
+        },
+        {
+          "stage": 1,
+          "pattern": "(đã tìm thấy tài xế|tài xế đã nhận chuyến|tài xế đã nhận cuốc|đã có tài xế|đã kết nối tài xế|da tim thay tai xe)"
+        },
+        {
+          "stage": 0,
+          "pattern": "(đang tìm tài xế|đang tìm xe|đang kết nối với tài xế|dang tim tai xe|dang tim xe)"
+        }
+      ]
+    },
+    {
+      "id": "navigation",
+      "max_stage": 4,
+      "package_hints": [
+        "google.android.apps.maps",
+        "vietmap",
+        "waze",
+        "maps",
+        "navi"
+      ],
+      "text_triggers": [
+        "lộ trình",
+        "rẽ trái",
+        "rẽ phải",
+        "đi thẳng",
+        "quay đầu",
+        "vòng xuyến",
+        "lối ra",
+        "điểm đến"
+      ],
+      "exclude_patterns": [
+        "(giảm giá|khuyến mãi|ưu đãi|voucher)"
+      ],
+      "signals": [
+        {
+          "stage": 4,
+          "pattern": "(đã đến điểm đến|đã đến nơi|kết thúc lộ trình|hoàn thành lộ trình)"
+        },
+        {
+          "stage": 3,
+          "pattern": "(điểm đến ở bên (?:trái|phải)|sắp đến nơi|sắp tới đích)"
+        },
+        {
+          "stage": 2,
+          "pattern": "(\\b\\d+\\s*(?:m|km)\\b|rẽ (?:trái|phải)|đi thẳng|giữ làn (?:trái|phải)|quay đầu|vòng xuyến|lối ra)"
+        },
+        {
+          "stage": 1,
+          "pattern": "(bắt đầu dẫn đường|đang dẫn đường|đi theo lộ trình)"
+        }
+      ]
+    },
+    {
+      "id": "external_device",
+      "max_stage": 2,
+      "package_hints": [
+        "bluetooth",
+        "wearable",
+        "galaxywearable",
+        "usb"
+      ],
+      "text_triggers": [
+        "bluetooth",
+        "thiết bị",
+        "tai nghe",
+        "đã kết nối",
+        "đang kết nối",
+        "ghép nối"
+      ],
+      "exclude_patterns": [
+        "(điểm phát sóng|chia sẻ kết nối|hotspot|\\d+\\s*thiết bị đã kết nối)"
+      ],
+      "signals": [
+        {
+          "stage": 2,
+          "pattern": "(đã kết nối|đã ghép nối)"
+        },
+        {
+          "stage": 1,
+          "pattern": "(đang kết nối|đang ghép nối)"
+        }
+      ]
+    },
+    {
+      "id": "vpn",
+      "max_stage": 1,
+      "package_hints": [
+        "vpn",
+        "warp",
+        "cloudflare",
+        "wireguard",
+        "openvpn",
+        "clash",
+        "v2ray",
+        "hiddify",
+        "tailscale"
+      ],
+      "text_triggers": [
+        "vpn",
+        "kết nối an toàn",
+        "mạng riêng ảo"
+      ],
+      "signals": [
+        {
+          "stage": 1,
+          "pattern": "(?<!\\d)\\d{1,4}(?:[.,]\\d{1,2})?\\s*(?:[kmg]?i?b)\\s*(?:(?:/\\s*s)|(?:/\\s*sec)|ps)\\b|đã kết nối"
+        }
+      ]
+    }
+  ],
+  "blocked_source_packages": [],
+  "privacy_redaction_placeholders": [
+    "nội dung nhạy cảm bị ẩn",
+    "đã ẩn nội dung",
+    "nội dung bị ẩn",
+    "nội dung thông báo bị ẩn",
+    "mở khóa để xem"
+  ],
+  "known_navigation_packages": [
+    "com.google.android.apps.maps",
+    "com.waze",
+    "vn.vietmap.live"
+  ],
+  "navigation_package_markers": [
+    "vietmap",
+    "navigation",
+    ".maps"
+  ],
+  "navigation_distance_pattern": "(?<!\\d)\\d{1,4}(?:[\\s.,]\\d{1,2})?\\s*(?:km|m)\\b",
+  "navigation_instruction_pattern": "(rẽ\\s+(?:trái|phải)|giữ\\s+làn\\s+(?:trái|phải)|đi\\s+thẳng|quay\\s+đầu|vòng\\s+xuyến|lối\\s+ra)",
+  "otp_strong_triggers": [
+    "otp",
+    "smart otp",
+    "soft otp",
+    "mã otp",
+    "ma otp",
+    "mã xác thực",
+    "ma xac thuc",
+    "mã xác nhận",
+    "ma xac nhan",
+    "mã bảo mật",
+    "ma bao mat",
+    "mã kích hoạt",
+    "ma kich hoat",
+    "mã đăng nhập",
+    "ma dang nhap",
+    "mã giao dịch",
+    "ma giao dich",
+    "mã kiểm tra",
+    "ma kiem tra",
+    "mã dùng một lần",
+    "ma dung mot lan",
+    "xác thực giao dịch",
+    "xac thuc giao dich",
+    "mã pin giao dịch"
+  ],
+  "otp_loose_trigger_pattern": "(?:(?:mã\\s*(?:otp|xác\\s*thực|xác\\s*nhận|bảo\\s*mật|kích\\s*hoạt|đăng\\s*nhập|giao\\s*dịch)|ma\\s*(?:otp|xac\\s*thuc|xac\\s*nhan|bao\\s*mat|kich\\s*hoat|dang\\s*nhap|giao\\s*dich)|\\botp\\b)\\s*(?:là|la|của\\s*bạn\\s*là|cua\\s*ban\\s*la)?\\s*[:#-]?\\s*\\d(?:[\\s-]?\\d){3,7})",
+  "money_context_pattern": "(₫|vnđ|vnd|\\bđồng\\b|số dư|so du|biến động|bien dong|tổng tiền|tong tien|chuyển khoản|chuyen khoan|số tiền|so tien)",
+  "text_progress_percent_pattern": "(?<!\\d)(\\d{1,3})\\s*%",
+  "text_progress_context_window": 80,
+  "text_progress_include_context_pattern": "(còn lại|tiến độ|hoàn thành|đang tải|đang tải xuống|đang tải lên|đang cập nhật|đang cài đặt|đang đồng bộ|đang xử lý|đang xuất|đang nén|đang giải nén)",
+  "text_progress_exclude_context_pattern": "(giảm giá|giảm|khuyến mãi|ưu đãi|voucher|mã giảm|hoàn tiền|freeship|độ ẩm|thời tiết|nhiệt độ|lãi suất|phí\\b|thuế\\b|chiết khấu|pin\\b)",
+  "weather_package_hints": [
+    "weather",
+    "sec.android.daemonapp",
+    "todayweather"
+  ],
+  "weather_context_pattern": "(thời tiết|nhiệt độ|cảm giác như|độ ẩm|sức gió|dự báo|chỉ số uv|hôm nay|ngày mai|trời nắng|nắng nóng|có mây|nhiều mây|u ám|mưa rào|mưa lớn|mưa nhỏ|giông|sấm sét|sương mù|bão)",
+  "weather_temperature_pattern": "(?<!\\d)([+\\-−]?\\d{1,3})\\s*(?:°(?:\\s*(?:c|f)(?!\\p{L}))?|℃|℉)",
+  "weather_day_pattern": "(hôm nay|ngày mai|sáng nay|chiều nay|tối nay|đêm nay)",
+  "weather_condition_pattern": "(trời nắng|nắng|có mây|nhiều mây|u ám|mưa|giông|sương mù|gió|quang đãng)",
+  "weather_condition_thunder_pattern": "(giông|sấm|sét|bão)",
+  "weather_condition_rain_pattern": "(mưa|mưa rào|mưa phùn|mưa lớn)",
+  "weather_condition_snow_pattern": "(tuyết|băng giá)",
+  "weather_condition_fog_pattern": "(sương mù|sương)",
+  "weather_condition_wind_pattern": "(gió mạnh|gió lớn|có gió)",
+  "weather_condition_sun_pattern": "(trời nắng|nắng|quang đãng|ít mây)",
+  "weather_condition_cloud_pattern": "(có mây|nhiều mây|u ám)",
+  "external_device_name_patterns": [
+    "(?:đã kết nối|đang kết nối|đã ghép nối)\\s*(?:với)?\\s*[\"«]?([\\p{L}\\p{N}][\\p{L}\\p{N} ._#\\-]{1,40})[\"»]?(?=\\s|$|[,.!])",
+    "[\"«]?([\\p{L}\\p{N}][\\p{L}\\p{N} ._#\\-]{1,40})[\"»]?\\s*(?:đã kết nối|đang kết nối|đã ghép nối)"
+  ],
+  "external_device_generic_names": [
+    "thiết bị",
+    "bluetooth",
+    "usb",
+    "điểm phát sóng",
+    "wifi"
+  ],
+  "vpn_speed_pattern": "(?<!\\d)\\d{1,4}(?:[.,]\\d{1,2})?\\s*(?:[kmg]?i?b)\\s*(?:(?:/\\s*s)|(?:/\\s*sec)|ps)\\b",
+  "vpn_context_pattern": "(\\bvpn\\b|wireguard|openvpn|hiddify|clash|v2ray|warp|cloudflare|tailscale|proxy)",
+  "vpn_package_markers": [
+    "warp",
+    "cloudflare",
+    "hiddify",
+    "wireguard",
+    "openvpn",
+    "clash",
+    "v2ray",
+    "tailscale",
+    "vpn"
+  ],
+  "vpn_download_markers": [
+    "↓",
+    "tải xuống",
+    "dl",
+    "down"
+  ],
+  "vpn_upload_markers": [
+    "↑",
+    "tải lên",
+    "ul",
+    "up"
+  ],
+  "otp_code_patterns": [
+    "(?:mã\\s*(?:otp|xác\\s*thực|xác\\s*nhận|bảo\\s*mật|kích\\s*hoạt|đăng\\s*nhập|giao\\s*dịch)|ma\\s*(?:otp|xac\\s*thuc|xac\\s*nhan|bao\\s*mat|kich\\s*hoat|dang\\s*nhap|giao\\s*dich)|\\botp\\b)[^\\d\\n]{0,80}(\\d(?:[\\s-]?\\d){3,7})(?!\\d)",
+    "(?<!\\S)(\\d{4,8})(?!\\d)",
+    "(?<!\\S)(\\d(?:[\\s-]?\\d){3,7})(?!\\d)"
+  ],
+  "order_context_hints": [
+    "đơn hàng",
+    "don hang",
+    "giao hàng",
+    "chuyến đi"
+  ],
+  "entity_token_patterns": [
+    "(?:đơn\\s*hàng|don\\s*hang|mã\\s*đơn|ma\\s*don|chuyến\\s*đi)\\s*(?:#|id|số)?\\s*([a-zA-Z0-9-]{2,16})",
+    "(?:#|№)\\s*([a-zA-Z0-9-]{2,16})"
+  ],
+  "status_labels": {
+    "food": {
+      "vi": {
+        "0": "Đã đặt",
+        "1": "Đang làm",
+        "2": "Lấy món",
+        "3": "Đang giao",
+        "4": "Đã giao"
+      }
+    },
+    "taxi": {
+      "vi": {
+        "0": "Tìm xe",
+        "1": "Có tài xế",
+        "2": "Đang đón",
+        "3": "Đang đi",
+        "4": "Hoàn tất"
+      }
+    },
+    "navigation": {
+      "vi": {
+        "1": "Lộ trình",
+        "2": "Dẫn đường",
+        "3": "Sắp tới",
+        "4": "Đã đến"
+      }
+    },
+    "external_device": {
+      "vi": {
+        "1": "Đang kết nối",
+        "2": "Đã kết nối"
+      }
+    },
+    "vpn": {
+      "vi": {
+        "1": "VPN"
+      }
+    }
+  }
+}
