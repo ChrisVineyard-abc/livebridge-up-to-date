@@ -20,3 +20,7 @@
 
 # Reflection on android.os.SystemProperties in DeviceProps
 -dontwarn android.os.SystemProperties
+-dontwarn com.google.android.play.core.**
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn javax.annotation.**
+-dontwarn org.jetbrains.annotations.**
